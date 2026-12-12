@@ -1,5 +1,5 @@
 # =============================================================================
-# config.py — Hiperparâmetros e configuração do mapa
+# config.py — Hiperparâmetros e configuração do mapa (Tema Pixel Art)
 # =============================================================================
 
 # ---------------------  Dimensões da grade  -----------------------------------
@@ -21,19 +21,11 @@ REWARD_TRAP    = -50      # Cair numa armadilha
 REWARD_WALL    = -5       # Tentar andar na parede (rebate)
 REWARD_STEP    = -1       # Custo por passo (incentiva caminhos curtos)
 
-# ---------------------  Estocásticidade  -------------------------------------
-# Se STOCHASTIC = True, 20 % das vezes o agente vai em direção aleatória
+# ---------------------  Estocasticidade  -------------------------------------
 STOCHASTIC     = False
 STOCH_PROB     = 0.20     # Probabilidade de ação aleatória no ambiente
 
 # ---------------------  Mapa padrão (8 x 8)  ---------------------------------
-# Legenda das células:
-#   'S' = Start (início do agente)
-#   'G' = Goal  (objetivo)
-#   'W' = Wall  (parede / obstáculo)
-#   'T' = Trap  (armadilha / perigo)
-#   '.' = Espaço livre
-
 DEFAULT_MAP = [
     ['S', '.', '.', 'W', '.', '.', '.', '.'],
     ['.', 'W', '.', 'W', '.', 'W', 'W', '.'],
@@ -46,31 +38,45 @@ DEFAULT_MAP = [
 ]
 
 # ---------------------  Interface visual  ------------------------------------
-CELL_SIZE      = 72       # Pixels por célula
-PANEL_WIDTH    = 310      # Largura do painel lateral (px)
+CELL_SIZE      = 72       # Múltiplo de 12 ou 16 fica perfeito para pixel art
+PANEL_WIDTH    = 320      # Largura do painel lateral (px)
 
-# Velocidades: passos executados antes de cada redesenho
 SPEED_MODES    = [1, 10, 100]  # 1=normal, 10=rápido, 100=turbo
-
-# Delay (ms) entre frames para cada velocidade
 SPEED_DELAYS   = [60, 20, 1]
 
-# ---------------------  Cores (hex strings para Tkinter)  -------------------
-C_BG        = "#1E1E2E"
-C_GRID      = "#3C3C50"
-C_FREE      = "#2D2D41"
-C_WALL      = "#5A5A78"
-C_GOAL      = "#50C878"
-C_TRAP      = "#DC4646"
-C_START     = "#6490DC"
-C_AGENT     = "#FFDC32"
-C_PANEL_BG  = "#14142A"
-C_TEXT      = "#DCDCF0"
-C_ACCENT    = "#82AAF0"
-C_ARROW     = "#FFC832"
-C_HEAT_LOW  = "#28285A"
-C_HEAT_HIGH = "#FF6428"
-C_BTN       = "#3C3C64"
-C_BTN_HOV   = "#5050A0"
-C_SUCCESS   = "#64DC64"
-C_WARN      = "#FFB450"
+# ---------------------  Paleta Cyber-Amethyst (Pixel Art)  -------------------
+# Base & Fundos
+C_BG           = "#120C1C"   # Roxo abissal (fundo do canvas)
+C_PANEL_BG     = "#191126"   # Roxo escuro (painel lateral)
+C_PANEL_CARD   = "#241936"   # Roxo médio (caixas de status)
+C_GRID         = "#32234A"   # Borda sutil dos tiles
+
+# Tiles do Mapa
+C_FREE         = "#1F1630"   # Piso padrão
+C_FREE_ALT     = "#231936"   # Piso alternado (efeito tabuleiro sutil)
+C_WALL         = "#4B366E"   # Bloco de pedra roxa
+C_WALL_LIGHT   = "#6E529E"   # Brilho superior do bloco 16-bit
+C_WALL_DARK    = "#2C1E42"   # Sombra inferior do bloco 16-bit
+
+C_START        = "#2B3A67"   # Portal de início
+C_GOAL         = "#1A4D3E"   # Piso do cristal/troféu
+C_TRAP         = "#4A182C"   # Piso de espinhos/lava
+
+# Elementos & Destaques
+C_TEXT         = "#F8F7FF"   # Branco puro levemente frio
+C_TEXT_MUTED   = "#A99BC2"   # Lilás acinzentado para rótulos
+C_ACCENT       = "#C77DFF"   # Roxo neon vibrante
+C_ARROW        = "#00F5D4"   # Ciano elétrico para setas de política
+C_AGENT        = "#FFFFFF"   # Branco destaque
+
+# Mapa de Calor (Roxo Escuro -> Magenta -> Branco/Dourado)
+C_HEAT_LOW     = "#221438"
+C_HEAT_HIGH    = "#FF2A85"
+
+# Botões & Status
+C_BTN          = "#352452"
+C_BTN_HOV      = "#52387D"
+C_BTN_BORDER   = "#7B56B8"
+C_SUCCESS      = "#00F5D4"   # Ciano sucesso
+C_WARN         = "#FFBE0B"   # Amarelo alerta
+C_DANGER       = "#FF2A85"   # Magenta perigo
