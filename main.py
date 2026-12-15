@@ -27,17 +27,17 @@ from ui    import GridUI
 
 def main():
     # 1. Cria o ambiente com o mapa padrão
-    env = GridWorld()
+    ambiente = GridWorld()
 
     # 2. Cria o agente Q-Learning
-    agent = QLearningAgent(
-        num_states  = env.num_states(),
-        num_actions = env.NUM_ACTIONS,
+    agente = QLearningAgent(
+        num_estados = ambiente.num_estados(),
+        num_acoes   = ambiente.NUM_ACOES,
     )
 
     # 3. Cria e abre a interface visual (Tkinter)
-    gui = GridUI(env, agent)
-    gui.run()
+    interface = GridUI(ambiente, agente)
+    interface.iniciar()
 
 
 if __name__ == "__main__":

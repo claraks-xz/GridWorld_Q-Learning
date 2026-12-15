@@ -12,148 +12,148 @@ class GridWorld:
     """
 
     # Ações: 0=Cima, 1=Baixo, 2=Esquerda, 3=Direita
-    ACTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-    ACTION_NAMES = ["Cima", "Baixo", "Esquerda", "Direita"]
-    NUM_ACTIONS = 4
+    ACOES = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    ACOES_NOMES = ["Cima", "Baixo", "Esquerda", "Direita"]
+    NUM_ACOES = 4
 
-    def __init__(self, grid_map=None):
-        self.rows = config.GRID_ROWS
-        self.cols = config.GRID_COLS
-        self.stochastic = config.STOCHASTIC
+    def __init__(self, mapa_grade=None):
+        self.linhas = config.GRID_LINHA
+        self.colunas = config.GRID_COLUNA
+        self.estocastico = config.ESTOCASTICO
 
         # Inicializa o mapa (pode ser editado em tempo real)
-        raw = grid_map if grid_map else config.DEFAULT_MAP
-        self._init_grid(raw)
+        mapa_bruto = mapa_grade if mapa_grade else config.DEFAULT_MAP
+        self._init_grade(mapa_bruto)
 
-        self.agent_pos = self.start_pos
-        self.done = False
-        self.total_reward = 0.0
-        self.steps = 0
+        self.pos_agente = self.pos_ini
+        self.concluido = False
+        self.total_recompensa = 0.0
+        self.passos = 0
 
     # ------------------------------------------------------------------
-    def _init_grid(self, raw_map):
+    def _init_grade(self, mapa_bruto):
         """Converte o mapa textual em estruturas internas."""
-        self.grid = []          # tipo de cada célula: 'free', 'wall', etc.
-        self.start_pos = (0, 0)
-        self.goal_pos  = (0, 0)
-        self.traps     = set()
-        self.walls     = set()
+        self.grade = []          # tipo de cada célula: 'livre', 'parede', etc.
+        self.pos_ini = (0, 0)
+        self.pos_objetivo = (0, 0)
+        self.armadilhas = set()
+        self.paredes = set()
 
-        for r, row in enumerate(raw_map):
-            grid_row = []
-            for c, cell in enumerate(row):
-                if cell == 'S':
-                    self.start_pos = (r, c)
-                    grid_row.append('free')
-                elif cell == 'G':
-                    self.goal_pos = (r, c)
-                    grid_row.append('goal')
-                elif cell == 'W':
-                    self.walls.add((r, c))
-                    grid_row.append('wall')
-                elif cell == 'T':
-                    self.traps.add((r, c))
-                    grid_row.append('trap')
+        for l, linha in enumerate(mapa_bruto):
+            grade_linha = []
+            for c, celula in enumerate(linha):
+                if celula == 'S':
+                    self.pos_ini = (l, c)
+                    grade_linha.append('livre')
+                elif celula == 'G':
+                    self.pos_objetivo = (l, c)
+                    grade_linha.append('objetivo')
+                elif celula == 'W':
+                    self.paredes.add((l, c))
+                    grade_linha.append('parede')
+                elif celula == 'T':
+                    self.armadilhas.add((l, c))
+                    grade_linha.append('armadilha')
                 else:
-                    grid_row.append('free')
-            self.grid.append(grid_row)
+                    grade_linha.append('livre')
+            self.grade.append(grade_linha)
 
     # ------------------------------------------------------------------
     def reset(self):
         """Reseta o agente para a posição inicial e retorna o estado."""
-        self.agent_pos   = self.start_pos
-        self.done        = False
-        self.total_reward = 0.0
-        self.steps       = 0
-        return self._state()
+        self.pos_agente = self.pos_ini
+        self.concluido = False
+        self.total_recompensa = 0.0
+        self.passos = 0
+        return self._estado()
 
     # ------------------------------------------------------------------
-    def step(self, action):
+    def passo(self, acao):
         """
         Executa uma ação no ambiente.
-        Retorna: (next_state, reward, done, info)
+        Retorna: (proximo_estado, recompensa, concluido, info)
         """
-        if self.done:
-            return self._state(), 0.0, True, {}
+        if self.concluido:
+            return self._estado(), 0.0, True, {}
 
-        # Estocásticidade opcional
-        if self.stochastic and random.random() < config.STOCH_PROB:
-            action = random.randint(0, self.NUM_ACTIONS - 1)
+        # Estocasticidade opcional
+        if self.estocastico and random.random() < config.ESTOQ_PROB:
+            acao = random.randint(0, self.NUM_ACOES - 1)
 
-        dr, dc = self.ACTIONS[action]
-        nr, nc = self.agent_pos[0] + dr, self.agent_pos[1] + dc
+        dl, dc = self.ACOES[acao]
+        nl, nc = self.pos_agente[0] + dl, self.pos_agente[1] + dc
 
         # Verifica limites e paredes
-        if not self._in_bounds(nr, nc) or (nr, nc) in self.walls:
+        if not self._nos_limites(nl, nc) or (nl, nc) in self.paredes:
             # Rebate: permanece na mesma posição
-            reward = config.REWARD_WALL
-            next_pos = self.agent_pos
+            recompensa = config.RECOMPENSA_PAREDE
+            proxima_pos = self.pos_agente
         else:
-            next_pos = (nr, nc)
-            if next_pos == self.goal_pos:
-                reward = config.REWARD_GOAL
-                self.done = True
-            elif next_pos in self.traps:
-                reward = config.REWARD_TRAP
-                self.done = True          # armadilha encerra episódio
+            proxima_pos = (nl, nc)
+            if proxima_pos == self.pos_objetivo:
+                recompensa = config.RECOMPENSA_GOAL
+                self.concluido = True
+            elif proxima_pos in self.armadilhas:
+                recompensa = config.RECOMPENSA_TRAP
+                self.concluido = True    # armadilha encerra episódio
             else:
-                reward = config.REWARD_STEP
+                recompensa = config.RECOMPENSA_PASSO
 
-        self.agent_pos = next_pos
-        self.total_reward += reward
-        self.steps += 1
+        self.pos_agente = proxima_pos
+        self.total_recompensa += recompensa
+        self.passos += 1
 
-        if self.steps >= config.MAX_STEPS:
-            self.done = True
+        if self.passos >= config.MAX_PASSOS:
+            self.concluido = True
 
-        return self._state(), reward, self.done, {}
+        return self._estado(), recompensa, self.concluido, {}
 
     # ------------------------------------------------------------------
-    def _state(self):
-        return self.agent_pos   # estado = (row, col)
+    def _estado(self):
+        return self.pos_agente   # estado = (linha, coluna)
 
-    def _in_bounds(self, r, c):
-        return 0 <= r < self.rows and 0 <= c < self.cols
+    def _nos_limites(self, l, c):
+        return 0 <= l < self.linhas and 0 <= c < self.colunas
 
-    def num_states(self):
-        return self.rows * self.cols
+    def num_estados(self):
+        return self.linhas * self.colunas
 
     # ------------------------------------------------------------------
     # Utilitários para edição ao vivo pelo mouse
     # ------------------------------------------------------------------
-    def toggle_wall(self, r, c):
-        """Alterna parede em (r, c). Protege início e objetivo."""
-        if (r, c) in (self.start_pos, self.goal_pos):
+    def alternar_parede(self, l, c):
+        """Alterna parede em (l, c). Protege início e objetivo."""
+        if (l, c) in (self.pos_ini, self.pos_objetivo):
             return
-        if (r, c) in self.traps:
-            self.traps.discard((r, c))
-        if (r, c) in self.walls:
-            self.walls.discard((r, c))
-            self.grid[r][c] = 'free'
+        if (l, c) in self.armadilhas:
+            self.armadilhas.discard((l, c))
+        if (l, c) in self.paredes:
+            self.paredes.discard((l, c))
+            self.grade[l][c] = 'livre'
         else:
-            self.walls.add((r, c))
-            self.grid[r][c] = 'wall'
+            self.paredes.add((l, c))
+            self.grade[l][c] = 'parede'
 
-    def toggle_trap(self, r, c):
-        """Alterna armadilha em (r, c). Protege início e objetivo."""
-        if (r, c) in (self.start_pos, self.goal_pos):
+    def alternar_armadilha(self, l, c):
+        """Alterna armadilha em (l, c). Protege início e objetivo."""
+        if (l, c) in (self.pos_ini, self.pos_objetivo):
             return
-        if (r, c) in self.walls:
-            self.walls.discard((r, c))
-        if (r, c) in self.traps:
-            self.traps.discard((r, c))
-            self.grid[r][c] = 'free'
+        if (l, c) in self.paredes:
+            self.paredes.discard((l, c))
+        if (l, c) in self.armadilhas:
+            self.armadilhas.discard((l, c))
+            self.grade[l][c] = 'livre'
         else:
-            self.traps.add((r, c))
-            self.grid[r][c] = 'trap'
+            self.armadilhas.add((l, c))
+            self.grade[l][c] = 'armadilha'
 
-    def cell_type(self, r, c):
-        if (r, c) == self.goal_pos:
-            return 'goal'
-        if (r, c) == self.start_pos:
-            return 'start'
-        if (r, c) in self.walls:
-            return 'wall'
-        if (r, c) in self.traps:
-            return 'trap'
-        return 'free'
+    def tipo_celula(self, l, c):
+        if (l, c) == self.pos_objetivo:
+            return 'objetivo'
+        if (l, c) == self.pos_ini:
+            return 'ini'
+        if (l, c) in self.paredes:
+            return 'parede'
+        if (l, c) in self.armadilhas:
+            return 'armadilha'
+        return 'livre'
